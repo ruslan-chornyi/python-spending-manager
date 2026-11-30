@@ -51,7 +51,7 @@ def delete_expense(expense_id: str, user_id: int | None = None) -> bool:
 
 def total_spent_by_user(user_id: int) -> int:
     with SessionLocal() as session:
-        return session.query(func.sum(Expense.price)).filter(Expense.user_id == user_id).scalar()
+        return session.query(func.coalesce(func.sum(Expense.price), 0)).filter(Expense.user_id == user_id).scalar()
 
 def load_expenses_sorted_by_price(user_id: int, descending: bool = False) -> list[Expense]:
     with SessionLocal() as session:
