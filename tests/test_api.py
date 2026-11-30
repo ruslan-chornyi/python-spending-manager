@@ -39,3 +39,21 @@ def test_create_expense_as_user():
     data = response.json()
     assert data["name"] == "Coffee"
     assert data["category"] == "drink"
+
+
+def test_total_with_expense():
+    app.dependency_overrides[get_current_user] = fake_user
+    client.post("/expenses", json={"name": "Coffee", "price": 5, "category": "Drink"})
+    client.post("/expenses", json={"name": "T-shirt", "price": 20, "category": "cloth"})
+
+    response = client.get("/expenses/total")
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json() == {"total": 25}
+
+
+def test_total_without_expense():
+    app.dependency_overrides[get_current_user] = fake_user
+    response = client.get("/expenses/total")
+    app.dependency_overrides.clear()
+    assert response.json() == {"total": 0}
