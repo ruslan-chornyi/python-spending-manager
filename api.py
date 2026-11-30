@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException, Depends, Header
 from contextlib import asynccontextmanager
 from app.schemas import ExpenseCreate, ExpenseRead
-from app.storage import load_expense_by_user, save_expense, delete_expense, get_user_id_by_key, init_db
+from app.storage import (
+    load_expense_by_user, save_expense, delete_expense, get_user_id_by_key, init_db, total_spent_by_user,
+)
 from app.models import Expense
 from dotenv import load_dotenv
 
@@ -33,6 +35,11 @@ async def health():
 @app.get("/expenses", response_model=list[ExpenseRead])
 def get_expenses(user_id: int = Depends(get_current_user)):
     return load_expense_by_user(user_id)
+
+@app.get("/expenses/total")
+def get_total(user_id: int = Depends(get_current_user)):
+    total = total_spent_by_user(user_id)
+    return {"total": total}
 
 @app.post("/expenses", response_model=ExpenseRead, status_code=201)
 async def add_expenses(expense: ExpenseCreate, user_id: int = Depends(get_current_user)):
