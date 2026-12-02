@@ -1,5 +1,7 @@
 # Python Spending Manager
 
+![tests](https://github.com/ruslan-chornyi/python-spending-manager/actions/workflows/tests.yml/badge.svg)
+
 A personal expense tracker with three interfaces: a command-line tool, a Telegram bot, and a REST API. Data is stored in PostgreSQL and the whole stack runs with Docker Compose.
 
 ![Bot demo](docs/demo.png)
@@ -28,6 +30,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 | Docker + Docker Compose | Packaging and running the bot, the API and the database |
 | python-dotenv | Loading secrets from a `.env` file |
 | pytest + FastAPI TestClient | Automated API tests |
+| GitHub Actions | CI: runs the tests on every push |
 
 ## Architecture
 
@@ -133,6 +136,7 @@ curl -H "X-API-Key: YOUR_KEY" http://127.0.0.1:8000/expenses
 |---|---|---|
 | GET | `/health` | Health check, no key needed |
 | GET | `/expenses` | List your expenses |
+| GET | `/expenses/total` | Total of your expenses, for example `{"total": 25}` (`0` when you have no expenses) |
 | POST | `/expenses` | Create an expense, body: `{"name": "Coffee", "price": 5, "category": "drink"}` (returns 201) |
 | DELETE | `/expenses/{expense_id}` | Delete one of your expenses (returns 204) |
 
@@ -150,6 +154,8 @@ The tests use FastAPI's `TestClient` and a separate SQLite database (`test.db`),
 pip install -r requirements-dev.txt
 pytest
 ```
+
+GitHub Actions runs the same tests on every push and pull request (`.github/workflows/tests.yml`). The badge at the top of this page shows the result of the latest run.
 
 ## Deployment
 
@@ -178,4 +184,4 @@ Building this project, I practiced OOP, async programming, working with a relati
 - HTTPS with a reverse proxy, so the API can be opened to the internet
 - Database migrations with Alembic
 - Inline keyboard buttons in the bot instead of text commands
-- CI/CD pipeline that runs the tests on every push
+- Automatic deployment to the VPS after the tests pass (CD)
