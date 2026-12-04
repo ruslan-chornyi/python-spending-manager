@@ -120,6 +120,8 @@ uvicorn api:app --reload
 
 Interactive documentation is available at `http://127.0.0.1:8000/docs`.
 
+![API docs](docs/api-docs.png)
+
 ### Authentication
 
 Every `/expenses` request needs an `X-API-Key` header. To get a key, send `/apikey` to the Telegram bot. The key is linked to your Telegram account, so the API shows the same expenses as the bot.
