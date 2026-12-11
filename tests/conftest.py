@@ -4,8 +4,7 @@ import pytest
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 
 from app.db import Base, engine
-from app.storage import init_db
-init_db()
+import app.models  # noqa: F401
 
 @pytest.fixture(autouse=True)
 def clean_db():

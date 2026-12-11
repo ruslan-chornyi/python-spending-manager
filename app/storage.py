@@ -1,10 +1,7 @@
 import hashlib, secrets
-from app.db import Base, engine, SessionLocal
+from app.db import SessionLocal
 from app.models import Expense, Apikey
 from sqlalchemy import func
-
-def init_db() -> None:
-    Base.metadata.create_all(engine)
 
 def save_expense(expense: Expense) -> None:
     expense.category = expense.category.lower()

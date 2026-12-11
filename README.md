@@ -26,6 +26,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 | aiogram | Async Telegram bot framework |
 | FastAPI + Pydantic | REST API and request/response validation |
 | SQLAlchemy | ORM, database access layer |
+| Alembic | Database schema migrations |
 | PostgreSQL 16 | Persistent data storage |
 | Docker + Docker Compose | Packaging and running the bot, the API and the database |
 | python-dotenv | Loading secrets from a `.env` file |
@@ -51,6 +52,9 @@ All three interfaces share the same data layer (`app/storage.py`), so the busine
 
 ```
 .
+├── alembic/
+│   ├── env.py         # Alembic setup: database URL and models
+│   └── versions/      # migration files
 ├── app/
 │   ├── db.py          # database engine and session setup
 │   ├── models.py      # SQLAlchemy models (Expense, Apikey)
@@ -65,6 +69,7 @@ All three interfaces share the same data layer (`app/storage.py`), so the busine
 ├── api.py             # FastAPI application
 ├── bot.py             # Telegram bot entry point
 ├── main.py            # CLI entry point
+├── alembic.ini        # Alembic settings
 ├── Dockerfile
 ├── docker-compose.yml # bot + API + PostgreSQL
 ├── requirements.txt
@@ -83,7 +88,7 @@ cp .env.example .env      # on Windows: copy .env.example .env
 docker compose up --build
 ```
 
-This starts PostgreSQL, the Telegram bot and the REST API. The API creates any missing database tables when it starts. The database data is kept in a Docker volume, so it survives restarts and rebuilds.
+This starts PostgreSQL, the Telegram bot and the REST API. Before the API starts, `alembic upgrade head` applies any database migrations that have not run yet, so an empty database gets its tables automatically. The database data is kept in a Docker volume, so it survives restarts and rebuilds.
 
 All ports are published on `127.0.0.1` only, so the database and the API are not reachable from the internet.
 
@@ -184,6 +189,5 @@ Building this project, I practiced OOP, async programming, working with a relati
 ## Roadmap
 
 - HTTPS with a reverse proxy, so the API can be opened to the internet
-- Database migrations with Alembic
 - Inline keyboard buttons in the bot instead of text commands
 - Automatic deployment to the VPS after the tests pass (CD)
