@@ -15,7 +15,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 - Multi-user support: every user sees only their own data
 - Telegram bot with multi-step dialogs (FSM) for adding and deleting expenses
 - REST API built with FastAPI, protected with per-user API keys
-- Automated API tests with pytest on a separate test database
+- Automated API tests with pytest on a separate test database (80% coverage)
 - Deployed to a VPS with Docker Compose
 
 ## Tech Stack
@@ -30,7 +30,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 | PostgreSQL 16 | Persistent data storage |
 | Docker + Docker Compose | Packaging and running the bot, the API and the database |
 | python-dotenv | Loading secrets from a `.env` file |
-| pytest + FastAPI TestClient | Automated API tests |
+| pytest + pytest-cov + FastAPI TestClient | Automated API tests and coverage |
 | GitHub Actions | CI: runs the tests on every push |
 
 ## Architecture
@@ -162,7 +162,13 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-GitHub Actions runs the same tests on every push and pull request (`.github/workflows/tests.yml`). The badge at the top of this page shows the result of the latest run.
+To see the test coverage (currently 80%):
+
+```bash
+pytest --cov=app --cov=api --cov-report=term-missing
+```
+
+GitHub Actions runs the same tests with coverage on every push and pull request (`.github/workflows/tests.yml`). It also builds an empty database from the Alembic migrations and runs `alembic check`, so a model change without a migration fails the build. The badge at the top of this page shows the result of the latest run.
 
 ## Deployment
 

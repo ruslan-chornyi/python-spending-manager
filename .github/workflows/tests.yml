@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
-      - run: pytest
+      - run: pytest --cov=app --cov=api --cov-report=term-missing
       - name: Alembic
         run: |
           alembic upgrade head
