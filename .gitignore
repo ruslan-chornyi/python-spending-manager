@@ -8,3 +8,4 @@ data/expenses.txt
 *.sql
 .pytest_cache/
 test.db
+.coverage
