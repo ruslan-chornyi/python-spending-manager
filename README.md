@@ -16,7 +16,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 - Telegram bot with multi-step dialogs (FSM) for adding and deleting expenses
 - REST API built with FastAPI, protected with per-user API keys
 - Automated API tests with pytest on a separate test database (80% coverage)
-- Deployed to a VPS with Docker Compose
+- Deployed to a VPS with Docker Compose, automatically after every push to `main`
 
 ## Tech Stack
 
@@ -31,7 +31,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 | Docker + Docker Compose | Packaging and running the bot, the API and the database |
 | python-dotenv | Loading secrets from a `.env` file |
 | pytest + pytest-cov + FastAPI TestClient | Automated API tests and coverage |
-| GitHub Actions | CI: runs the tests on every push |
+| GitHub Actions | CI/CD: runs the tests on every push and deploys `main` to the VPS |
 
 ## Architecture
 
@@ -172,7 +172,11 @@ GitHub Actions runs the same tests with coverage on every push and pull request 
 
 ## Deployment
 
-The bot, the API and PostgreSQL run on a small VPS (DigitalOcean) with Docker Compose. The API is not exposed to the internet yet. It listens on `127.0.0.1` and I reach it through an SSH tunnel:
+The bot, the API and PostgreSQL run on a small VPS (DigitalOcean) with Docker Compose.
+
+Deployment is automatic. After every push to `main`, GitHub Actions runs the tests, and only if they pass, the `deploy` job connects to the server over SSH. The server pulls the new code, rebuilds the containers, removes old images and waits until `/health` answers. The deploy key is stored in GitHub Secrets and is restricted on the server, so it can only run the deploy script and nothing else. The server's host key is checked too.
+
+The API is not exposed to the internet yet. It listens on `127.0.0.1` and I reach it through an SSH tunnel:
 
 ```bash
 ssh -L 8001:127.0.0.1:8000 user@server
@@ -190,10 +194,9 @@ python main.py
 
 ## What I Learned
 
-Building this project, I practiced OOP, async programming, working with a relational database through an ORM, containerizing an application with Docker, and deploying it to a VPS. With the REST API I learned dependency injection in FastAPI, API key authentication with hashed keys, application startup with `lifespan`, and testing with pytest, dependency overrides and fixtures.
+Building this project, I practiced OOP, async programming, working with a relational database through an ORM, containerizing an application with Docker, and deploying it to a VPS. With the REST API I learned dependency injection in FastAPI, API key authentication with hashed keys, and testing with pytest, dependency overrides and fixtures. Later I added database migrations with Alembic (including a baseline for a production database that already had data), test coverage, and a CI/CD pipeline that tests every push and deploys `main` to the server automatically.
 
 ## Roadmap
 
 - HTTPS with a reverse proxy, so the API can be opened to the internet
 - Inline keyboard buttons in the bot instead of text commands
-- Automatic deployment to the VPS after the tests pass (CD)
