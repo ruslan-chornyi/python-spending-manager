@@ -9,10 +9,10 @@ A personal expense tracker with three front-ends (Telegram bot, FastAPI REST API
 ## Commands
 
 ```bash
-docker compose up --build        # PostgreSQL + bot + API (api runs `alembic upgrade head` before uvicorn)
+docker compose up --build        # PostgreSQL + Redis + bot + API (api runs `alembic upgrade head` before uvicorn)
 docker compose up db             # database only, for running the API/CLI on the host
 uvicorn api:app --reload         # REST API, docs at http://127.0.0.1:8000/docs
-python bot.py                    # bot outside Docker
+docker compose up --build bot    # bot (needs REDIS_URL, which only docker-compose.yml sets)
 python main.py                   # CLI
 alembic upgrade head             # apply migrations
 alembic revision --autogenerate -m "..."   # new migration; always read the generated file before running it
@@ -32,7 +32,7 @@ Tests use SQLite `test.db` and build tables with `Base.metadata.create_all` (tes
 
 ### Per-interface user identity
 
-- **Bot** (`bot.py`, aiogram 3, `MemoryStorage` FSM): identity is `message.from_user.id`. The multi-step dialogs use the states in `app/states.py`. Every state handler cancels when the input starts with `/`. `/delete` stores the user's own expense ids in FSM data and maps the chosen number to an id.
+- **Bot** (`bot.py`, aiogram 3, `RedisStorage` FSM: dialog state lives in the `redis` service and survives bot restarts; `redis` stays `<8` until aiogram allows more): identity is `message.from_user.id`. The multi-step dialogs use the states in `app/states.py`. Every state handler cancels when the input starts with `/`. `/delete` stores the user's own expense ids in FSM data and maps the chosen number to an id.
 - **API** (`api.py`): identity comes from the `X-API-Key` header via the `get_current_user` dependency (key → hash → `api_keys.user_id`). Users get a key from the bot's `/apikey` command (`create_api_key(user_id)` replaces any old key).
 - **CLI** (`main.py`): writes with `user_id=0`, but reads via `load_expense()`, which returns **all** users' expenses.
 

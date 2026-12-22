@@ -28,6 +28,7 @@ A personal expense tracker with three interfaces: a command-line tool, a Telegra
 | SQLAlchemy | ORM, database access layer |
 | Alembic | Database schema migrations |
 | PostgreSQL 16 | Persistent data storage |
+| Redis 8 | Bot dialog state (FSM), so a bot restart or deploy does not interrupt a dialog |
 | Docker + Docker Compose | Packaging and running the bot, the API and the database |
 | python-dotenv | Loading secrets from a `.env` file |
 | pytest + pytest-cov + FastAPI TestClient | Automated API tests and coverage |
@@ -44,6 +45,7 @@ flowchart LR
     M --> S
     F --> S
     S --> D[(PostgreSQL)]
+    B --> R[(Redis: dialog state)]
 ```
 
 All three interfaces share the same data layer (`app/storage.py`), so the business logic is written once.
@@ -71,7 +73,7 @@ All three interfaces share the same data layer (`app/storage.py`), so the busine
 ├── main.py            # CLI entry point
 ├── alembic.ini        # Alembic settings
 ├── Dockerfile
-├── docker-compose.yml # bot + API + PostgreSQL
+├── docker-compose.yml # bot + API + PostgreSQL + Redis
 ├── requirements.txt
 ├── requirements-dev.txt # test-only dependencies
 ├── pytest.ini         # pytest settings
@@ -88,7 +90,7 @@ cp .env.example .env      # on Windows: copy .env.example .env
 docker compose up --build
 ```
 
-This starts PostgreSQL, the Telegram bot and the REST API. Before the API starts, `alembic upgrade head` applies any database migrations that have not run yet, so an empty database gets its tables automatically. The database data is kept in a Docker volume, so it survives restarts and rebuilds.
+This starts PostgreSQL, Redis, the Telegram bot and the REST API. Before the API starts, `alembic upgrade head` applies any database migrations that have not run yet, so an empty database gets its tables automatically. The database data is kept in a Docker volume, so it survives restarts and rebuilds.
 
 All ports are published on `127.0.0.1` only, so the database and the API are not reachable from the internet.
 
@@ -172,7 +174,7 @@ GitHub Actions runs the same tests with coverage on every push and pull request 
 
 ## Deployment
 
-The bot, the API and PostgreSQL run on a small VPS (DigitalOcean) with Docker Compose.
+The bot, the API, PostgreSQL and Redis run on a small VPS (DigitalOcean) with Docker Compose.
 
 Deployment is automatic. After every push to `main`, GitHub Actions runs the tests, and only if they pass, the `deploy` job connects to the server over SSH. The server pulls the new code, rebuilds the containers, removes old images and waits until `/health` answers. The deploy key is stored in GitHub Secrets and is restricted on the server, so it can only run the deploy script and nothing else. The server's host key is checked too.
 

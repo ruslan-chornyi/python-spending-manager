@@ -11,11 +11,19 @@ services:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
 
+  redis:
+    image: redis:8.12.2-alpine
+    command: redis-server --maxmemory 32mb
+    restart: unless-stopped
+
   bot:
     build: .
     env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       - db
+      - redis
     restart: unless-stopped
 
   api:
